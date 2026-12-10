@@ -10,7 +10,7 @@ import {CameraRig} from './core/cameraRig.js';
 import {createScene} from './core/scene.js';
 import {tweens} from './core/tween.js';
 import {fx} from './core/fx.js';
-import {isFlagship,wipeStorage,detectDevice,loadSettings,saveSettings,settings,autoDrop,qualityConfig,boilScale,device,TRAINING_DEFAULTS,TRAINING_SPAWN} from './core/settings.js';
+import {isFlagship,wipeStorage,detectDevice,loadSettings,saveSettings,settings,storage,autoDrop,qualityConfig,boilScale,device,TRAINING_DEFAULTS,TRAINING_SPAWN} from './core/settings.js';
 import {Renderer} from './render/renderer.js';
 import {initMaterials,setBoilSeed,setJitterScale,setShadowQuality,toonMaterial,shared,dissolveVariant,lineMaterial} from './render/materials.js';
 import {Particles,MuzzleFlashes,Rings,FloorMarks} from './render/particles.js';
@@ -62,7 +62,7 @@ import {DamageNumbers} from './ui2d/damageNumbers.js';
 import {Doors,doorXs} from './game/doors.js';
 import {Npcs} from './game/npc.js';
 import {MiniGames} from './game/minigames.js';
-import {checkForUpdate} from './core/appUpdate.js';
+import {checkForUpdate,latestWebVersion,applyWebUpdate} from './core/appUpdate.js';
 import {WorldMarks} from './ui2d/worldMarks.js';
 import {VERSION} from './data/version.js';
 
@@ -2224,6 +2224,56 @@ function boot() {
         audio.play('ui');
         chestView.open2(items,t('welcome.chestTitle'),settings.skin,null);
     }
+    const FEEDBACK_URL='https://forms.gle/TVHhpRbNGzGir61E7';
+    const notices=[];
+    const noticed=new Set();
+    function notice(key,n) {
+        if (noticed.has(key)) {
+            return;
+        }
+        noticed.add(key);
+        notices.push(n);
+    }
+    function checkNotices() {
+        if (storage.failed>0) {
+            notice('save',{title:t('problem.saveTitle'),body:t('problem.saveBody'),ok:t('notice.ok')});
+        }
+        if (!notices.length||game.mode!=='menu'||!mainMenu.open||transition.active||langPick.open||coach.open) {
+            return;
+        }
+        if (popup.shown()||guide.shown()||confirmPop.shown()||chestView.shown()||levelUp.open||settingsMenu.open||codex.open||levelView.open||relicView.open||armsView.open||skinEditor.open||achView.open||buyPrompt.open||modeSelect.open) {
+            return;
+        }
+        const n=notices.shift();
+        audio.play('ui');
+        popup.open2(n.title,n.body,n.link,n.ok);
+    }
+    function problem(msg) {
+        const m=String(msg||'').slice(0,TUNING.notice.msgMax);
+        notice('error',{title:t('problem.title'),body:t('problem.body',{msg:m}),link:{label:t('problem.report'),url:FEEDBACK_URL},ok:t('problem.close')});
+    }
+    function updateNotice(body,act) {
+        notice('update',{title:t('update.title'),body,link:{label:t('update.now'),act},ok:t('update.later')});
+    }
+    async function pollUpdate() {
+        const v=await latestWebVersion();
+        if (v) {
+            updateNotice(t('update.webBody',{v,cur:VERSION.number}),()=>applyWebUpdate());
+            return;
+        }
+        setTimeout(pollUpdate,TUNING.notice.poll*1000);
+    }
+    window.addEventListener('error',e=>{
+        if (e.filename&&e.filename.startsWith(location.origin)) {
+            problem(e.message);
+        }
+    });
+    window.addEventListener('unhandledrejection',e=>{
+        const r=e.reason;
+        if (r&&r.stack&&String(r.stack).includes(location.origin)&&!TUNING.notice.ignore.includes(r.name)) {
+            problem(r.message);
+        }
+    });
     function checkSlingComp() {
         const C=TUNING.slingComp;
         if (progress.slingComp||game.mode!=='menu'||!mainMenu.open||transition.active||langPick.open||time.real<TUNING.ui.loaderMin+TUNING.ui.loaderFade+C.delay) {
@@ -2691,7 +2741,6 @@ function boot() {
         }
     });
     const PRIVACY_URL='https://archie-30.github.io/INKRAGE/privacy.html';
-    const FEEDBACK_URL='https://forms.gle/TVHhpRbNGzGir61E7';
     let lastDev='mouse';
     let devSeen=false;
     function checkDevice() {
@@ -4053,6 +4102,7 @@ function boot() {
             audio.play('equip',1.2);
         }
         checkWelcome();
+        checkNotices();
         checkSlingComp();
         checkRushUnlock();
         for (let i=laterQ.length-1;i>=0;i--) {
@@ -4220,7 +4270,8 @@ function boot() {
     if (!device.fullscreen&&!device.native) {
         setTimeout(()=>popup.open2(t('fullscreen.title'),t('fullscreen.body')),(TUNING.ui.loaderMin+TUNING.ui.loaderFade)*1000);
     }
-    checkForUpdate(key=>overlay.hud.toast(t(key),key));
+    checkForUpdate((key,act)=>updateNotice(t(key),act));
+    setTimeout(pollUpdate,TUNING.notice.first*1000);
     window.INKRAGE={modeSelect,deckDraft,ctx,guide,overlay,confirmPop,achView,chestView,buyPrompt,revivePopup,achToast,progress,langPick,levelUp,doors,npcs,minis,marks,choice,deckPick,popup,device,weaponSys,relicView,armsView,coach,audio,ultCutin,trainingMenu,trainStats,skinEditor,trainingPicker,levelView,transition,hand,deck,ink,effects,deckView,renderer,scene,fxScene,rig,player,input,game,run,reward,upgradeView,pickups,summary,codex,pauseMenu,mainMenu,settingsMenu,settings,time,applyQuality,enemies,playerBullets,enemyBullets,particles,fx};
 }
 

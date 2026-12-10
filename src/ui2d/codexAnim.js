@@ -1945,6 +1945,57 @@ export const ENEMY_ATTACKS={
             }
         }
     ],
+    magnifier:[
+        {
+            key:'beam',
+            dmg:{kind:'hit',n:1},
+            period:3.2,
+            draw(S,k) {
+                const ex=12.4;
+                const ey=PY;
+                const hit=seg(k,0.5,0.54);
+                const py=PY+inOut(seg(k,0.36,0.46))*0.3;
+                S.player(PX,py,0,{flash:hit*(1-seg(k,0.54,0.7))});
+                S.enemy('magnifier',ex,ey,{size:1.6,rot:-0.1*seg(k,0.12,0.2)});
+                const tf=seg(k,0.1,0.3);
+                const ta=1-seg(k,0.48,0.5);
+                S.tele(ex-0.7,ey,PX-1.6,PY,tf,ta);
+                const on=k>=0.5&&k<0.72;
+                if (on) {
+                    const a=1-seg(k,0.64,0.72);
+                    S.line(ex-0.7,ey,PX-1.6,PY,PALETTE.gold,0.42,a);
+                    S.line(ex-0.7,ey,PX-1.6,PY,PALETTE.paper,0.14,a);
+                }
+                S.burst(ex-0.5,ey-0.4,0.6,seg(k,0.3,0.5),PALETTE.gold);
+                S.num('-1',PX,PY-0.5,seg(k,0.54,0.9),PALETTE.red,16);
+            }
+        },
+        {
+            key:'elite',
+            dmg:{kind:'hit',n:1},
+            period:3.6,
+            draw(S,k) {
+                const ex=12.6;
+                const ey=PY;
+                const p1=PY-0.9;
+                const p2=PY+0.9;
+                const move=inOut(seg(k,0.3,0.42));
+                const py=lerp(p1,p2,move);
+                S.player(PX,py,0,{flash:seg(k,0.7,0.74)*(1-seg(k,0.74,0.9))});
+                S.enemy('magnifier',ex,ey,{size:1.7});
+                S.ring(ex,ey+0.2,1.2,PALETTE.darkRed,0.12,1);
+                S.tele(ex-0.7,ey,PX-1.6,p1-0.6,seg(k,0.04,0.2),1-seg(k,0.3,0.32));
+                if (k>=0.32&&k<0.44) {
+                    S.line(ex-0.7,ey,PX-1.6,p1-0.6,PALETTE.gold,0.42,1-seg(k,0.4,0.44));
+                }
+                S.tele(ex-0.7,ey,PX-1.2,p2,seg(k,0.46,0.58),1-seg(k,0.66,0.68));
+                if (k>=0.68&&k<0.8) {
+                    S.line(ex-0.7,ey,PX-1.2,p2,PALETTE.gold,0.42,1-seg(k,0.76,0.8));
+                }
+                S.num('-1',PX,p2-0.5,seg(k,0.7,0.95),PALETTE.red,16);
+            }
+        }
+    ],
     stickyHelper:[
         {
             key:'stick',

@@ -1450,7 +1450,7 @@ export class SettingsMenu extends Panel {
     }
 }
 
-const FOE_LIST=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster'];
+const FOE_LIST=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster','magnifier'];
 
 const BOSS_LIST=['inkBottle','scissors','book','exam','bookFinal','alarm','calculator'];
 
@@ -7878,10 +7878,11 @@ export class InfoPopup extends Panel {
         this.body='';
     }
 
-    open2(title,body,link) {
+    open2(title,body,link,ok) {
         this.title=title;
         this.body=body;
         this.link=link||null;
+        this.okLabel=ok||null;
         this.show();
     }
 
@@ -7915,7 +7916,13 @@ export class InfoPopup extends Panel {
             this.actions.close();
         }
         else if (this.linkBtn&&inRect(this.linkBtn,x,y)) {
-            this.actions.link(this.link.url);
+            if (this.link.act) {
+                this.actions.close();
+                this.link.act();
+            }
+            else {
+                this.actions.link(this.link.url);
+            }
         }
         return true;
     }
@@ -7954,7 +7961,7 @@ export class InfoPopup extends Panel {
             ctx.fillText(lines[i],P.x+28,P.y+74+i*22);
         }
         ctx.restore();
-        drawButton(ctx,this.okBtn,t('notice.ok'),v,(this.t-0.15)/0.3,this.hoverIdx===0,18);
+        drawButton(ctx,this.okBtn,this.okLabel||t('notice.ok'),v,(this.t-0.15)/0.3,this.hoverIdx===0,18);
         if (this.linkBtn) {
             drawButton(ctx,this.linkBtn,this.link.label,v,(this.t-0.22)/0.3,this.hoverIdx===1,16);
         }

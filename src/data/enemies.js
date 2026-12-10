@@ -416,6 +416,42 @@ export const ENEMIES={
             limb:{light:'midGray',mid:'nearGray',dark:'ink'}
         }
     },
+    magnifier:{
+        ink:1.5,
+        nameKey:'enemy.magnifier',
+        hp:42,
+        radius:0.55,
+        scale:1.15,
+        height:2.5,
+        speed:2.0,
+        accel:10,
+        range:[5,9],
+        strafe:0.5,
+        firstFocus:[1.8,2.6],
+        focusEvery:[2.8,3.6],
+        telegraph:1.1,
+        eliteTelegraph:0.9,
+        track:0.65,
+        second:0.5,
+        beamLen:11,
+        beamWidth:0.32,
+        beamTime:0.4,
+        beamFade:0.2,
+        beamDamage:1,
+        recover:0.6,
+        march:0.25,
+        contactDamage:1,
+        spawnTime:0.7,
+        shards:[4,6],
+        cost:2,
+        maxAlive:2,
+        shardTone:'head',
+        tones:{
+            body:{light:'farGray',mid:'midGray',dark:'nearGray'},
+            head:{light:'paper',mid:'farGray',dark:'midGray'},
+            limb:{light:'midGray',mid:'nearGray',dark:'ink'}
+        }
+    },
     inkBottle:{
         ink:4,
         nameKey:'enemy.inkBottle',
