@@ -1,1 +1,1 @@
-export const VERSION={stage:'',number:'v1.0.3'};
+export const VERSION={stage:'',number:'v1.0.4'};
