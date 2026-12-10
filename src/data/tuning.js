@@ -337,6 +337,7 @@ export const TUNING={
         coins:{'S++':6,'S+':5,S:4,A:3,B:2,C:1,D:0}
     },
     ui:{
+        full:{alpha:0.97,scale:0.94,pad:6},
         startGrace:2,
         guideNote:28,
         guideNoteTime:2.2,

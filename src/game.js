@@ -4179,7 +4179,7 @@ function boot() {
     }
     function coveredUi() {
         const k=TUNING.perf.coverAfter;
-        return [modeSelect,deckDraft,codex,settingsMenu,levelView].some(q=>q.open&&q.t>k);
+        return [modeSelect,deckDraft,codex,settingsMenu,levelView,relicView,armsView].some(q=>q.open&&q.t>k);
     }
     const loop=createLoop(update,render);
     loop.start();
