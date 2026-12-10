@@ -112,7 +112,7 @@ export class RoomDirector {
     }
 }
 
-const TRAIN_POOL=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster'];
+const TRAIN_POOL=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster','magnifier'];
 
 export class TrainingDirector {
     constructor(cfg,enemies,room,allow) {

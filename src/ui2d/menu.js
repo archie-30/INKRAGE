@@ -799,7 +799,8 @@ export class SettingsMenu extends Panel {
         const px=w/2-pw/2;
         const ph=per*rh+160;
         const top=Math.max(90,(h-ph)/2+90);
-        this.panel={x:px,y:top-90,w:pw,h:ph};
+        this.block={x:px,y:top-90,w:pw,h:ph};
+        this.panel={x:0,y:0,w:w,h:h};
         this.rows=[];
         for (let i=0;i<keys.length;i++) {
             const c=Math.floor(i/per);
@@ -1025,17 +1026,24 @@ export class SettingsMenu extends Panel {
         const w=this.width;
         const h=this.height;
         const touch=this.page==='touch';
-        ctx.fillStyle=rgba('paper',Math.min(touch?0.55:0.9,this.t*4));
+        const F=TUNING.ui.full;
+        ctx.fillStyle=rgba('paper',Math.min(touch?0.55:F.alpha,this.t*4));
         ctx.fillRect(0,0,w,h);
-        const P=this.panel;
+        const P=touch?this.panel:this.block;
         const a=EASE.easeOutBack(Math.min(1,Math.min(this.t,this.pageT)/0.35));
+        const sc=touch?a:F.scale+(1-F.scale)*a;
         ctx.save();
+        if (!touch) {
+            ctx.globalAlpha*=Math.min(1,this.t*4);
+        }
         ctx.translate(w/2,P.y+P.h/2);
-        ctx.scale(a,a);
+        ctx.scale(sc,sc);
         ctx.translate(-w/2,-(P.y+P.h/2));
-        ctx.fillStyle=PALETTE.paper;
-        ctx.fillRect(P.x,P.y,P.w,P.h);
-        drawShape(ctx,sketchRect(P.x,P.y,P.w,P.h,{width:2.2,seed:touch?1402:1401}),PALETTE.ink,v);
+        if (touch) {
+            ctx.fillStyle=PALETTE.paper;
+            ctx.fillRect(P.x,P.y,P.w,P.h);
+            drawShape(ctx,sketchRect(P.x,P.y,P.w,P.h,{width:2.2,seed:1402}),PALETTE.ink,v);
+        }
         ctx.fillStyle=PALETTE.ink;
         ctx.font='bold '+(touch&&h<600?22:30)+'px '+FONT;
         ctx.textAlign='center';
@@ -1442,7 +1450,7 @@ export class SettingsMenu extends Panel {
     }
 }
 
-const FOE_LIST=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster'];
+const FOE_LIST=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster','magnifier'];
 
 const BOSS_LIST=['inkBottle','scissors','book','exam','bookFinal','alarm','calculator'];
 
@@ -7870,10 +7878,11 @@ export class InfoPopup extends Panel {
         this.body='';
     }
 
-    open2(title,body,link) {
+    open2(title,body,link,ok) {
         this.title=title;
         this.body=body;
         this.link=link||null;
+        this.okLabel=ok||null;
         this.show();
     }
 
@@ -7907,7 +7916,13 @@ export class InfoPopup extends Panel {
             this.actions.close();
         }
         else if (this.linkBtn&&inRect(this.linkBtn,x,y)) {
-            this.actions.link(this.link.url);
+            if (this.link.act) {
+                this.actions.close();
+                this.link.act();
+            }
+            else {
+                this.actions.link(this.link.url);
+            }
         }
         return true;
     }
@@ -7946,7 +7961,7 @@ export class InfoPopup extends Panel {
             ctx.fillText(lines[i],P.x+28,P.y+74+i*22);
         }
         ctx.restore();
-        drawButton(ctx,this.okBtn,t('notice.ok'),v,(this.t-0.15)/0.3,this.hoverIdx===0,18);
+        drawButton(ctx,this.okBtn,this.okLabel||t('notice.ok'),v,(this.t-0.15)/0.3,this.hoverIdx===0,18);
         if (this.linkBtn) {
             drawButton(ctx,this.linkBtn,this.link.label,v,(this.t-0.22)/0.3,this.hoverIdx===1,16);
         }

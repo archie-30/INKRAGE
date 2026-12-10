@@ -85,7 +85,7 @@ export function loadProgress() {
     }
     const q=new URLSearchParams(location.search);
     if (q.get('seen')==='all') {
-        progress.seen=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster','inkBottle','scissors','book','exam','bookFinal','alarm','calculator'];
+        progress.seen=['doodle','blob','sprayer','stampSoldier','inkCloud','paperPlane','bird','stickyHelper','compass','eraserMonster','magnifier','inkBottle','scissors','book','exam','bookFinal','alarm','calculator'];
     }
     const lv=Number(q.get('level'));
     if (lv>0) {
@@ -111,6 +111,7 @@ export function saveProgress() {
         localStorage.setItem(KEY,next);
     }
     catch (e) {
+        storage.failed++;
     }
 }
 

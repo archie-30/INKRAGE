@@ -337,6 +337,7 @@ export const TUNING={
         coins:{'S++':6,'S+':5,S:4,A:3,B:2,C:1,D:0}
     },
     ui:{
+        full:{alpha:0.97,scale:0.94,pad:6},
         startGrace:2,
         guideNote:28,
         guideNoteTime:2.2,
@@ -620,6 +621,7 @@ export const TUNING={
         camSpin:0.1
     },
     welcome:{coins:20},
+    notice:{first:15,poll:600,msgMax:120,ignore:['NotAllowedError','AbortError']},
     slingComp:{coins:15,hold:3,delay:0.8,rows:['dmg','full','guard','pierce','wall','fx','aim','dual']},
     levelUp:{stampAt:0.15,stampTime:0.45,stampFrom:2.6,levelAt:0.6,cardsAt:1.1,cardGap:0.28,cardTime:0.55,drops:22,titleY:0.2,cardsY:0.58,weaponY:0.86},
     levelView:{

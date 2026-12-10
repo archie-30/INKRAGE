@@ -6303,7 +6303,248 @@ class StickyHelper extends Enemy {
     }
 }
 
-const CLASSES={paperPlane:PaperPlane,stickyHelper:StickyHelper,bookmark:Bookmark,stampSoldier:StampSoldier,scissorMinion:ScissorMinion,doodle:Doodle,sprayer:Sprayer,blob:Blob,blobSmall:Blob,compass:Compass,eraserMonster:EraserMonster,bird:Bird,inkCloud:InkCloud,inkBottle:InkBottle,scissors:Scissors,book:Book,exam:Exam,bookFinal:BookFinal,alarm:Alarm,calculator:Calculator};
+class Magnifier extends Enemy {
+    buildBody() {
+        const body=this.mat('body');
+        const head=this.mat('head');
+        const limb=this.mat('limb');
+        const ink=this.inkMat();
+        head.side=THREE.DoubleSide;
+        this.legs=[];
+        for (const sx of [-1,1]) {
+            const p=new THREE.Group();
+            p.position.set(sx*0.15,0.42,0);
+            const leg=this.hullify(new THREE.Mesh(geo('leg',()=>capsule(0.11,0.22)),limb));
+            leg.position.y=-0.2;
+            p.add(leg);
+            this.body.add(p);
+            this.legs.push(p);
+        }
+        this.torso=this.hullify(new THREE.Mesh(geo('mgHandle',()=>new THREE.CylinderGeometry(0.15,0.21,0.78,8)),limb));
+        this.torso.position.y=0.8;
+        this.body.add(this.torso);
+        const collar=this.hullify(new THREE.Mesh(geo('mgCollar',()=>new THREE.CylinderGeometry(0.19,0.19,0.12,8)),limb));
+        collar.position.y=1.22;
+        this.body.add(collar);
+        this.head=new THREE.Group();
+        this.head.position.y=1.72;
+        const rim=this.hullify(new THREE.Mesh(geo('mgRim',()=>new THREE.TorusGeometry(0.42,0.07,6,18)),body));
+        this.head.add(rim);
+        const glass=new THREE.Mesh(geo('mgGlass',()=>new THREE.CircleGeometry(0.4,18)),head);
+        this.head.add(glass);
+        this.pupil=new THREE.Mesh(geo('mgPupil',()=>new THREE.CircleGeometry(0.16,12)),ink);
+        this.pupil.position.z=0.02;
+        this.head.add(this.pupil);
+        this.glow=new THREE.Mesh(geo('mgGlow',()=>new THREE.CircleGeometry(0.3,14)),unlitMaterial({color:'gold'}));
+        this.glow.position.z=0.03;
+        this.glow.visible=false;
+        this.head.add(this.glow);
+        this.body.add(this.head);
+        this.arms=[];
+        for (const sx of [-1,1]) {
+            const a=new THREE.Group();
+            a.position.set(sx*0.24,1.02,0);
+            const m=this.hullify(new THREE.Mesh(geo('arm',()=>capsule(0.08,0.26)),limb));
+            m.position.y=-0.18;
+            a.add(m);
+            this.body.add(a);
+            this.arms.push(a);
+        }
+        this.shot=null;
+    }
+
+    onReset() {
+        const d=this.def;
+        this.focusT=this.firstT(d.firstFocus);
+        this.strafeSign=rng.sign();
+        this.strafeT=rng.range(1,3);
+        this.shot=null;
+        this.shots=0;
+        this.glow.visible=false;
+    }
+
+    hide() {
+        super.hide();
+        this.shot=null;
+    }
+
+    reach(ctx,dx,dz) {
+        const d=this.def;
+        const cols=ctx.room.colliders;
+        const b=ctx.room.bounds;
+        for (let r=d.radius+0.3;r<d.beamLen;r+=d.march) {
+            const x=this.pos.x+dx*r;
+            const z=this.pos.z+dz*r;
+            if (x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ) {
+                return r;
+            }
+            for (const c of cols) {
+                if (circleVs(x,z,0.05,c)) {
+                    return r;
+                }
+            }
+        }
+        return d.beamLen;
+    }
+
+    focus(ctx,dur) {
+        this.setState('focus');
+        this.focusDur=dur;
+        this.teleLine(this.nx,this.nz,this.reach(ctx,this.nx,this.nz),dur);
+    }
+
+    think(dt,ctx) {
+        const d=this.def;
+        if (this.state==='move') {
+            let push=0;
+            if (this.dist>d.range[1]) {
+                push=1;
+            }
+            else if (this.dist<d.range[0]) {
+                push=-1;
+            }
+            this.strafeT-=dt;
+            if (this.strafeT<=0) {
+                this.strafeT=rng.range(1.2,3);
+                this.strafeSign=-this.strafeSign;
+            }
+            this.wx=this.nx*push-this.nz*this.strafeSign*d.strafe;
+            this.wz=this.nz*push+this.nx*this.strafeSign*d.strafe;
+            this.aimX=this.nx;
+            this.aimZ=this.nz;
+            this.focusT-=dt;
+            if (this.focusT<=0&&!this.shot) {
+                this.shots=0;
+                this.focus(ctx,this.elite?d.eliteTelegraph:d.telegraph);
+            }
+        }
+        else if (this.state==='focus') {
+            this.manual=true;
+            this.vel.multiplyScalar(Math.exp(-10*dt));
+            if (!this.tele) {
+                this.setState('move');
+                return;
+            }
+            if (this.stateT<this.focusDur*d.track) {
+                this.tele.dx=this.nx;
+                this.tele.dz=this.nz;
+                this.tele.len=this.reach(ctx,this.nx,this.nz);
+            }
+            this.aimX=this.tele.dx;
+            this.aimZ=this.tele.dz;
+            if (this.stateT>=this.focusDur) {
+                this.fire(ctx);
+            }
+        }
+        else if (this.state==='recover') {
+            this.manual=true;
+            this.vel.multiplyScalar(Math.exp(-8*dt));
+            if (this.stateT>=d.recover) {
+                if (this.elite&&this.shots<2) {
+                    this.focus(ctx,d.second);
+                }
+                else {
+                    this.setState('move');
+                    this.focusT=this.paced('focus',d.focusEvery);
+                }
+            }
+        }
+    }
+
+    fire(ctx) {
+        const T=this.tele;
+        const len=this.reach(ctx,T.dx,T.dz);
+        this.shot={x:this.pos.x,z:this.pos.z,dx:T.dx,dz:T.dz,len,t:0,hit:false};
+        this.shots++;
+        this.tele=null;
+        this.kick=1;
+        this.sqv-=1.5;
+        this.setState('recover');
+        this.sfx(ctx,'wMarker',0.6);
+        ctx.particles.burst(this.pos.x+T.dx*len,0.3,this.pos.z+T.dz*len,10,{color:'gold',speed:[2,5],up:[1,4],size:[0.06,0.14]});
+    }
+
+    sfx(ctx,n,p=1) {
+        if (ctx.sfx) {
+            ctx.sfx(n,p);
+        }
+    }
+
+    update(dt,ctx) {
+        super.update(dt,ctx);
+        const S=this.shot;
+        if (!S||!this.alive) {
+            return;
+        }
+        const d=this.def;
+        S.t+=dt;
+        const p=ctx.player;
+        if (S.t<d.beamTime&&!S.hit&&p.hp>0&&rayHit(p,S.x,S.z,Math.atan2(S.dz,S.dx),d.radius,S.len,d.beamWidth)) {
+            p.noteDodge();
+            const side=(p.pos.x-S.x)*-S.dz+(p.pos.z-S.z)*S.dx>0?1:-1;
+            if (p.hurt(d.beamDamage,-S.dz*side,S.dx*side)) {
+                S.hit=true;
+            }
+        }
+        if (S.t>=d.beamTime+d.beamFade) {
+            this.shot=null;
+        }
+    }
+
+    sync(alpha,dt) {
+        super.sync(alpha,dt);
+        const d=this.def;
+        const S=this.shot;
+        const focusing=this.state==='focus'&&this.tele&&this.alive;
+        this.glow.visible=focusing||!!S;
+        if (focusing) {
+            this.glow.scale.setScalar(0.3+0.7*Math.min(1,this.stateT/this.focusDur));
+        }
+        else if (S) {
+            this.glow.scale.setScalar(Math.max(0.01,1-S.t/(d.beamTime+d.beamFade)));
+        }
+        this.pupil.scale.setScalar(focusing?1-0.5*Math.min(1,this.stateT/this.focusDur):1);
+        if (!S||!this.alive) {
+            this.hideStrips();
+            return;
+        }
+        const grow=Math.min(1,S.t/0.06);
+        const fade=S.t<d.beamTime?1:Math.max(0,1-(S.t-d.beamTime)/d.beamFade);
+        const r0=d.radius*0.6;
+        const ax=S.x+S.dx*r0;
+        const az=S.z+S.dz*r0;
+        const bx=S.x+S.dx*S.len;
+        const bz=S.z+S.dz*S.len;
+        const outer=this.strip(0);
+        const core=this.strip(1);
+        outer.material.uniforms.uColor.value.copy(pal('gold'));
+        core.material.uniforms.uColor.value.copy(pal('paper'));
+        this.putLine(outer,ax,az,ax+(bx-ax)*grow,az+(bz-az)*grow,d.beamWidth*2.4);
+        this.putLine(core,ax,az,ax+(bx-ax)*grow,az+(bz-az)*grow,d.beamWidth*0.9);
+        outer.position.y=0.05;
+        core.position.y=0.06;
+        outer.material.uniforms.uAlpha.value=fade;
+        core.material.uniforms.uAlpha.value=fade;
+        this.hideStrips(2);
+    }
+
+    pose() {
+        const s=this.speedFrac||0;
+        const sw=Math.sin(this.phase)*0.7*s;
+        this.legs[0].rotation.x=sw;
+        this.legs[1].rotation.x=-sw;
+        this.body.position.y=Math.abs(Math.sin(this.phase))*0.06*s;
+        const f=this.state==='focus'?Math.min(1,this.stateT/0.3):0;
+        this.head.rotation.x=-0.75+f*0.4-this.kick*0.3;
+        this.arms[0].rotation.x=-0.3-f*1.1;
+        this.arms[1].rotation.x=-0.3-f*1.1;
+        this.arms[0].rotation.z=-0.3;
+        this.arms[1].rotation.z=0.3;
+        this.torso.rotation.z=Math.sin(this.phase*0.5)*0.06*s;
+    }
+}
+
+const CLASSES={magnifier:Magnifier,paperPlane:PaperPlane,stickyHelper:StickyHelper,bookmark:Bookmark,stampSoldier:StampSoldier,scissorMinion:ScissorMinion,doodle:Doodle,sprayer:Sprayer,blob:Blob,blobSmall:Blob,compass:Compass,eraserMonster:EraserMonster,bird:Bird,inkCloud:InkCloud,inkBottle:InkBottle,scissors:Scissors,book:Book,exam:Exam,bookFinal:BookFinal,alarm:Alarm,calculator:Calculator};
 
 export class EnemyManager {
     constructor(parent,fxScene) {

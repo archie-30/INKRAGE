@@ -198,7 +198,8 @@ export class Overlay {
         if (game.mode!=='play') {
             game.summary.draw(ctx);
         }
-        if (!(game.codex.open&&game.codex.t>TUNING.codex.open.fade)&&!game.settingsMenu.open) {
+        const cover=[game.relicView,game.armsView].some(q=>q.open&&q.t>TUNING.perf.coverAfter);
+        if (!(game.codex.open&&game.codex.t>TUNING.codex.open.fade)&&!game.settingsMenu.open&&!cover) {
             game.mainMenu.draw(ctx);
             game.modeSelect.draw(ctx);
             game.deckDraft.draw(ctx,game.art);

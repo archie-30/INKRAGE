@@ -111,6 +111,22 @@ export const ENEMY_ICONS={
         drawShape(ctx,sketchLine(16,-4,38,-20,{width:1,seed:1868,overshoot:0}),PALETTE.midGray,v);
         drawShape(ctx,sketchPath([[-30,24],[-24,18],[-18,24],[-12,18]],{width:1.2,seed:1869,overshoot:0}),PALETTE.red,v);
     },
+    magnifier(ctx,v) {
+        const hd=[[-6,-4],[6,-4],[8,20],[-8,20]];
+        fillPoly(ctx,hd,PALETTE.nearGray);
+        drawShape(ctx,sketchPolygon(hd,{width:1.8,seed:1880,overshoot:1}),PALETTE.ink,v);
+        drawShape(ctx,sketchLine(-5,20,-5,30,{width:3,seed:1881,overshoot:0}),PALETTE.ink,v);
+        drawShape(ctx,sketchLine(5,20,5,30,{width:3,seed:1882,overshoot:0}),PALETTE.ink,v);
+        drawShape(ctx,sketchLine(-7,4,-17,12,{width:2.4,seed:1883,overshoot:0}),PALETTE.ink,v);
+        drawShape(ctx,sketchLine(7,4,17,12,{width:2.4,seed:1884,overshoot:0}),PALETTE.ink,v);
+        dot(ctx,0,-20,16,PALETTE.midGray);
+        dot(ctx,0,-20,13,PALETTE.paper);
+        drawShape(ctx,sketchCircle(0,-20,16,{width:2,seed:1885}),PALETTE.ink,v);
+        drawShape(ctx,sketchCircle(0,-20,12.5,{width:1.2,seed:1886}),PALETTE.ink,v);
+        dot(ctx,0,-19,6,PALETTE.ink);
+        dot(ctx,-2,-21,1.8,PALETTE.paper);
+        drawShape(ctx,sketchPath([[-9,-28],[-5,-31]],{width:1.6,seed:1887,overshoot:0}),PALETTE.farGray,v);
+    },
     stickyHelper(ctx,v) {
         const sq=[[-20,-24],[20,-24],[20,10],[8,20],[-20,20]];
         fillPoly(ctx,sq,PALETTE.marker);

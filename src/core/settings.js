@@ -2,7 +2,7 @@ import {TUNING} from '../data/tuning.js';
 
 const KEY='inkfall.settings.v1';
 
-export const storage={locked:false,prefix:'inkfall.'};
+export const storage={locked:false,prefix:'inkfall.',failed:0};
 
 export const autoDrop={base:null};
 
@@ -109,6 +109,7 @@ export function saveSettings() {
         localStorage.setItem(KEY,JSON.stringify(rest));
     }
     catch (e) {
+        storage.failed++;
     }
 }
 
