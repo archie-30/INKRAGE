@@ -1,4 +1,19 @@
+import {VERSION} from './data/version.js';
+
 const RETRY='inkrage.bootRetry';
+
+function showVersion() {
+    const loader=document.getElementById('loader');
+    if (!loader||loader.querySelector('.ld-ver')) {
+        return;
+    }
+    const el=document.createElement('div');
+    el.className='ld-ver';
+    el.textContent=(VERSION.stage?VERSION.stage+' ':'')+VERSION.number;
+    loader.appendChild(el);
+}
+
+showVersion();
 
 async function refreshCache() {
     const here=location.origin;
